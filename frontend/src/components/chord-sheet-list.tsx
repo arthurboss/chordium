@@ -20,6 +20,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import SortSelect from "@/components/ui/SortSelect";
 import { Input } from "@/components/ui/input";
+import ListsModal from "@/components/lists/ListsModal";
+import { useLists } from "@/storage/hooks/use-lists";
 import { useRestoreScrollPosition, usePersistScrollPosition } from "@/hooks/useScrollPosition";
 import { useFitListHeight } from "@/hooks/useFitListHeight";
 import { normalizeForSearch } from "@/search/utils";
@@ -61,6 +63,7 @@ const ChordSheetList = ({
   const listRef = useRef<HTMLDivElement>(null);
   const [sort, setSort] = useState<SortOption>("recent");
   const [filter, setFilter] = useState("");
+  const [activeListId, setActiveListId] = useState<string | null>(null);
   const [selectedPaths, setSelectedPaths] = useState<Set<string>>(new Set());
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [isDragSelecting, setIsDragSelecting] = useState(false);
@@ -75,11 +78,23 @@ const ChordSheetList = ({
   } | null>(null);
   const suppressClickRef = useRef(false);
 
+  const {
+    lists,
+    getPathsForList,
+    getListIdsForPath,
+    createList,
+    renameList,
+    deleteList,
+    toggleListItem,
+  } = useLists();
+
   useRestoreScrollPosition(listRef, tabState?.scroll);
   usePersistScrollPosition(listRef, setTabState ? (scroll) => setTabState({ scroll }) : undefined);
 
   const sorted = sortChordSheets(chordSheets, sort);
-  const visible = filterChordSheets(sorted, filter);
+  const listPaths = activeListId ? getPathsForList(activeListId) : null;
+  const inList = listPaths ? sorted.filter((item) => listPaths.has(item.path)) : sorted;
+  const visible = filterChordSheets(inList, filter);
 
   const listHeight = useFitListHeight(listRef, visible.length, true, 1);
 
@@ -232,41 +247,53 @@ const ChordSheetList = ({
   return (
     <FormContainer contentClassName="pb-2">
       {chordSheets.length > 0 && (
-        <div className="mb-3 flex flex-wrap items-center gap-2">
-          <Input
-            value={filter}
-            onChange={(e) => setFilter(e.target.value)}
-            placeholder={t("chordSheetList.filterPlaceholder")}
-            aria-label={t("chordSheetList.filterPlaceholder")}
-            className="h-7 min-w-0 flex-1 bg-background text-xs"
-            {...cyAttr("chord-sheet-filter-input")}
-          />
-          <SortSelect
-            value={sort}
-            onValueChange={setSort}
-            options={[
-              { value: "recent", label: t("sort.recent") },
-              { value: "most-played", label: t("sort.mostPlayed") },
-              { value: "az", label: t("sort.az") },
-              { value: "za", label: t("sort.za") },
-            ]}
-          />
-          <div className="flex items-center gap-2 pr-6">
-            <label
-              htmlFor="select-all-chord-sheets"
-              className="cursor-pointer text-xs text-foreground sm:text-sm"
-            >
-              {t("chordSheetList.selectAll")}
-            </label>
-            <Checkbox
-              id="select-all-chord-sheets"
-              checked={selectAllState}
-              onCheckedChange={toggleSelectAll}
-              className="bg-card"
-              {...cyAttr("select-all-chord-sheets")}
+        <>
+          <div className="mb-2 flex items-center gap-2">
+            <ListsModal
+              lists={lists}
+              activeListId={activeListId}
+              onSelectList={setActiveListId}
+              onCreateList={createList}
+              onRenameList={renameList}
+              onDeleteList={deleteList}
             />
           </div>
-        </div>
+          <div className="mb-3 flex flex-wrap items-center gap-2">
+            <Input
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+              placeholder={t("chordSheetList.filterPlaceholder")}
+              aria-label={t("chordSheetList.filterPlaceholder")}
+              className="h-7 min-w-0 flex-1 bg-background text-xs"
+              {...cyAttr("chord-sheet-filter-input")}
+            />
+            <SortSelect
+              value={sort}
+              onValueChange={setSort}
+              options={[
+                { value: "recent", label: t("sort.recent") },
+                { value: "most-played", label: t("sort.mostPlayed") },
+                { value: "az", label: t("sort.az") },
+                { value: "za", label: t("sort.za") },
+              ]}
+            />
+            <div className="flex items-center gap-2 pr-6">
+              <label
+                htmlFor="select-all-chord-sheets"
+                className="cursor-pointer text-xs text-foreground sm:text-sm"
+              >
+                {t("chordSheetList.selectAll")}
+              </label>
+              <Checkbox
+                id="select-all-chord-sheets"
+                checked={selectAllState}
+                onCheckedChange={toggleSelectAll}
+                className="bg-card"
+                {...cyAttr("select-all-chord-sheets")}
+              />
+            </div>
+          </div>
+        </>
       )}
 
       {selectedCount > 0 && (
@@ -337,6 +364,10 @@ const ChordSheetList = ({
                     onView={selectedCount > 0 ? (sheet) => toggleSelection(sheet.path) : onChordSheetSelect}
                     isSelected={selectedPaths.has(storedChordSheet.path)}
                     onToggleSelect={() => toggleSelection(storedChordSheet.path)}
+                    lists={lists}
+                    listIdsForPath={getListIdsForPath(storedChordSheet.path)}
+                    onToggleList={(listId) => void toggleListItem(listId, storedChordSheet.path)}
+                    onCreateList={createList}
                   />
                 ))}
               </div>

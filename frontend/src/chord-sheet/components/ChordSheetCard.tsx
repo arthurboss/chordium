@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Eye } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
+import AddToListMenu from "@/components/lists/AddToListMenu";
 import type { ChordSheetCardProps } from "./ChordSheetCard.types";
 import { cyAttr } from "@/utils/test-utils";
 
@@ -11,6 +12,10 @@ const ChordSheetCard: React.FC<ChordSheetCardProps> = ({
   onView,
   isSelected = false,
   onToggleSelect,
+  lists,
+  listIdsForPath,
+  onToggleList,
+  onCreateList,
 }) => {
   const { t } = useTranslation();
   // Saving stores accessCount 1; later opens are what read as plays.
@@ -69,7 +74,7 @@ const ChordSheetCard: React.FC<ChordSheetCardProps> = ({
             </>
           )}
         </div>
-        <div className="flex w-10 shrink-0 flex-col items-center justify-between self-stretch">
+        <div className="flex w-10 shrink-0 flex-col items-center justify-between gap-1 self-stretch">
           <Checkbox
             checked={isSelected}
             onCheckedChange={onToggleSelect}
@@ -77,6 +82,14 @@ const ChordSheetCard: React.FC<ChordSheetCardProps> = ({
             aria-label={t("chordSheetList.selectCard", { title: chordSheet.title })}
             className="bg-background"
             {...cyAttr(`select-card-${chordSheet.path}`)}
+          />
+          <AddToListMenu
+            id={chordSheet.path}
+            title={chordSheet.title}
+            lists={lists}
+            selectedListIds={listIdsForPath}
+            onToggleList={onToggleList}
+            onCreateList={onCreateList}
           />
           <span
             className="flex items-center gap-1 text-xs text-muted-foreground tabular-nums"
