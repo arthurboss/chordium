@@ -248,17 +248,7 @@ const ChordSheetList = ({
     <FormContainer contentClassName="pb-2">
       {chordSheets.length > 0 && (
         <>
-          <div className="mb-2 flex items-center gap-2">
-            <ListsModal
-              lists={lists}
-              activeListId={activeListId}
-              onSelectList={setActiveListId}
-              onCreateList={createList}
-              onRenameList={renameList}
-              onDeleteList={deleteList}
-            />
-          </div>
-          <div className="mb-3 flex flex-wrap items-center gap-2">
+          <div className="mb-2 flex flex-wrap items-center gap-2">
             <Input
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
@@ -276,6 +266,16 @@ const ChordSheetList = ({
                 { value: "az", label: t("sort.az") },
                 { value: "za", label: t("sort.za") },
               ]}
+            />
+          </div>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <ListsModal
+              lists={lists}
+              activeListId={activeListId}
+              onSelectList={setActiveListId}
+              onCreateList={createList}
+              onRenameList={renameList}
+              onDeleteList={deleteList}
             />
             <div className="flex items-center gap-2 pr-6">
               <label
