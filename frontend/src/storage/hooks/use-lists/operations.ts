@@ -66,5 +66,15 @@ export function useListsOperations(state: UseListsState) {
     [state, refreshLists]
   );
 
-  return { refreshLists, createList, renameList, deleteList, toggleListItem };
+  const addItemsToList = useCallback(
+    async (listId: string, paths: string[]): Promise<number> => {
+      const store = new ListsStore();
+      const added = await store.addItems(listId, paths);
+      await refreshLists();
+      return added;
+    },
+    [refreshLists]
+  );
+
+  return { refreshLists, createList, renameList, deleteList, toggleListItem, addItemsToList };
 }

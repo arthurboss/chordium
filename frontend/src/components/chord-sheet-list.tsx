@@ -21,6 +21,7 @@ import {
 import SortSelect from "@/components/ui/SortSelect";
 import { Input } from "@/components/ui/input";
 import ListsModal from "@/components/lists/ListsModal";
+import AddToListMenu from "@/components/lists/AddToListMenu";
 import { useLists } from "@/storage/hooks/use-lists";
 import { useRestoreScrollPosition, usePersistScrollPosition } from "@/hooks/useScrollPosition";
 import { useFitListHeight } from "@/hooks/useFitListHeight";
@@ -86,6 +87,7 @@ const ChordSheetList = ({
     renameList,
     deleteList,
     toggleListItem,
+    addItemsToList,
   } = useLists();
 
   useRestoreScrollPosition(listRef, tabState?.scroll);
@@ -111,6 +113,15 @@ const ChordSheetList = ({
   const allSelected = visible.length > 0 && visible.every((sheet) => selectedPaths.has(sheet.path));
   const someSelected = visible.some((sheet) => selectedPaths.has(sheet.path));
   const selectAllState = allSelected ? true : someSelected ? "indeterminate" : false;
+  const listsWithSelection =
+    selectedCount === 0
+      ? []
+      : lists
+          .filter((list) => {
+            const listPaths = getPathsForList(list.id);
+            return [...selectedPaths].every((path) => listPaths.has(path));
+          })
+          .map((list) => list.id);
 
   const toggleSelection = (path: string) => {
     setSelectedPaths((prev) => {
@@ -244,6 +255,12 @@ const ChordSheetList = ({
     await onDeleteChordSheets(paths);
   };
 
+  const handleBulkAddToList = async (listId: string) => {
+    const paths = [...selectedPaths];
+    if (paths.length === 0) return;
+    await addItemsToList(listId, paths);
+  };
+
   return (
     <FormContainer contentClassName="pb-2">
       {chordSheets.length > 0 && (
@@ -298,21 +315,33 @@ const ChordSheetList = ({
 
       {selectedCount > 0 && (
         <div
-          className="mb-2 flex items-center justify-between gap-2 rounded-md border bg-background px-2 py-2"
+          className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-md border bg-background px-2 py-2"
           {...cyAttr("bulk-actions")}
         >
           <span className="text-sm font-medium text-foreground">
             {t("chordSheetList.selected", { count: selectedCount })}
           </span>
-          <Button
-            onClick={() => setConfirmOpen(true)}
-            variant="destructive"
-            size="sm"
-            {...cyAttr("bulk-delete")}
-          >
-            <Trash2 className="h-4 w-4" aria-hidden="true" />
-            {t("chordSheetList.deleteSelected")}
-          </Button>
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <AddToListMenu
+              id="selection"
+              title={t("chordSheetList.selected", { count: selectedCount })}
+              labelled
+              ariaLabel={t("lists.addSelectedToListAriaLabel")}
+              lists={lists}
+              selectedListIds={listsWithSelection}
+              onToggleList={(listId) => { void handleBulkAddToList(listId); }}
+              onCreateList={createList}
+            />
+            <Button
+              onClick={() => setConfirmOpen(true)}
+              variant="destructive"
+              size="sm"
+              {...cyAttr("bulk-delete")}
+            >
+              <Trash2 className="h-4 w-4" aria-hidden="true" />
+              {t("chordSheetList.deleteSelected")}
+            </Button>
+          </div>
         </div>
       )}
 

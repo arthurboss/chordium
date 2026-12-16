@@ -12,7 +12,7 @@ export type { UseListsResult } from "./types";
  */
 export function useLists(): UseListsResult {
   const state = useListsState();
-  const { refreshLists, createList, renameList, deleteList, toggleListItem } =
+  const { refreshLists, createList, renameList, deleteList, toggleListItem, addItemsToList } =
     useListsOperations(state);
 
   const initialized = useRef(false);
@@ -64,6 +64,7 @@ export function useLists(): UseListsResult {
     renameList,
     deleteList,
     toggleListItem,
+    addItemsToList,
     refreshLists,
   };
 }

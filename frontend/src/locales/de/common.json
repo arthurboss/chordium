@@ -157,6 +157,7 @@
     "deleteListConfirm": "Liste löschen",
     "addToList": "Zu Liste hinzufügen",
     "addToListAriaLabel": "{{title}} zu einer Liste hinzufügen",
+    "addSelectedToListAriaLabel": "Ausgewählte Akkordblätter zu einer Liste hinzufügen",
     "noLists": "Noch keine Listen",
     "createListInline": "+ Neue Liste"
   },

@@ -157,6 +157,7 @@
     "deleteListConfirm": "Delete list",
     "addToList": "Add to list",
     "addToListAriaLabel": "Add {{title}} to a list",
+    "addSelectedToListAriaLabel": "Add selected chord sheets to a list",
     "noLists": "No lists yet",
     "createListInline": "+ New list"
   },
