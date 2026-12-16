@@ -25,6 +25,10 @@ import AddToListMenu from "@/components/lists/AddToListMenu";
 import { useLists } from "@/storage/hooks/use-lists";
 import { useRestoreScrollPosition, usePersistScrollPosition } from "@/hooks/useScrollPosition";
 import { useFitListHeight } from "@/hooks/useFitListHeight";
+import {
+  SONGBOOK_SORT_OPTIONS,
+  useSongbookViewPreferences,
+} from "@/hooks/useSongbookViewPreferences";
 import { normalizeForSearch } from "@/search/utils";
 import type { ChordSheetListItem } from "@/storage/stores/chord-sheets/operations/get-all-saved";
 
@@ -52,6 +56,13 @@ function sortChordSheets(items: ChordSheetListItem[], sort: SortOption): ChordSh
   }
 }
 
+const SORT_LABEL_KEYS: Record<SortOption, string> = {
+  recent: "sort.recent",
+  "most-played": "sort.mostPlayed",
+  az: "sort.az",
+  za: "sort.za",
+};
+
 const ChordSheetList = ({
   chordSheets,
   onChordSheetSelect,
@@ -62,9 +73,8 @@ const ChordSheetList = ({
 }: ChordSheetListProps) => {
   const { t } = useTranslation();
   const listRef = useRef<HTMLDivElement>(null);
-  const [sort, setSort] = useState<SortOption>("recent");
+  const { sort, setSort, activeListId, setActiveListId } = useSongbookViewPreferences();
   const [filter, setFilter] = useState("");
-  const [activeListId, setActiveListId] = useState<string | null>(null);
   const [selectedPaths, setSelectedPaths] = useState<Set<string>>(new Set());
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [isDragSelecting, setIsDragSelecting] = useState(false);
@@ -81,6 +91,7 @@ const ChordSheetList = ({
 
   const {
     lists,
+    isLoading,
     getPathsForList,
     getListIdsForPath,
     createList,
@@ -92,6 +103,19 @@ const ChordSheetList = ({
 
   useRestoreScrollPosition(listRef, tabState?.scroll);
   usePersistScrollPosition(listRef, setTabState ? (scroll) => setTabState({ scroll }) : undefined);
+
+  const hasLoadedLists = useRef(false);
+  useEffect(() => {
+    if (isLoading) {
+      hasLoadedLists.current = true;
+      return;
+    }
+    // A list kept from an earlier session may since have been removed.
+    if (!hasLoadedLists.current) return;
+    if (activeListId && !lists.some((list) => list.id === activeListId)) {
+      setActiveListId(null);
+    }
+  }, [activeListId, lists, isLoading, setActiveListId]);
 
   const sorted = sortChordSheets(chordSheets, sort);
   const listPaths = activeListId ? getPathsForList(activeListId) : null;
@@ -277,12 +301,10 @@ const ChordSheetList = ({
             <SortSelect
               value={sort}
               onValueChange={setSort}
-              options={[
-                { value: "recent", label: t("sort.recent") },
-                { value: "most-played", label: t("sort.mostPlayed") },
-                { value: "az", label: t("sort.az") },
-                { value: "za", label: t("sort.za") },
-              ]}
+              options={SONGBOOK_SORT_OPTIONS.map((value) => ({
+                value,
+                label: t(SORT_LABEL_KEYS[value]),
+              }))}
             />
           </div>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
