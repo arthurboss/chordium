@@ -74,23 +74,25 @@ const ChordSheetCard: React.FC<ChordSheetCardProps> = ({
             </>
           )}
         </div>
-        <div className="flex w-10 shrink-0 flex-col items-center justify-between gap-1 self-stretch">
-          <Checkbox
-            checked={isSelected}
-            onCheckedChange={onToggleSelect}
-            onClick={(e) => e.stopPropagation()}
-            aria-label={t("chordSheetList.selectCard", { title: chordSheet.title })}
-            className="bg-background"
-            {...cyAttr(`select-card-${chordSheet.path}`)}
-          />
-          <AddToListMenu
-            id={chordSheet.path}
-            title={chordSheet.title}
-            lists={lists}
-            selectedListIds={listIdsForPath}
-            onToggleList={onToggleList}
-            onCreateList={onCreateList}
-          />
+        <div className="flex shrink-0 flex-col items-center justify-between gap-1 self-stretch">
+          <div className="flex items-center gap-1">
+            <AddToListMenu
+              id={chordSheet.path}
+              title={chordSheet.title}
+              lists={lists}
+              selectedListIds={listIdsForPath}
+              onToggleList={onToggleList}
+              onCreateList={onCreateList}
+            />
+            <Checkbox
+              checked={isSelected}
+              onCheckedChange={onToggleSelect}
+              onClick={(e) => e.stopPropagation()}
+              aria-label={t("chordSheetList.selectCard", { title: chordSheet.title })}
+              className="bg-background"
+              {...cyAttr(`select-card-${chordSheet.path}`)}
+            />
+          </div>
           <span
             className="flex items-center gap-1 text-xs text-muted-foreground tabular-nums"
             aria-label={t("chordSheetList.plays", { count: plays })}

@@ -44,7 +44,6 @@ export default function AddToListMenu({
   const stopPropagation = (event: MouseEvent<HTMLButtonElement>) => event.stopPropagation();
   const triggerProps = {
     type: "button" as const,
-    variant: "outline" as const,
     "aria-label": ariaLabel ?? t("lists.addToListAriaLabel", { title }),
     onClick: stopPropagation,
     ...cyAttr(`add-to-list-btn-${id}`),
@@ -62,13 +61,13 @@ export default function AddToListMenu({
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         {labelled ? (
-          <Button size="sm" className="h-8 gap-1" {...triggerProps}>
+          <Button variant="outline" size="sm" className="h-8 gap-1" {...triggerProps}>
             <ListPlus className="h-4 w-4" aria-hidden="true" />
             {t("lists.addToList")}
           </Button>
         ) : (
-          <Button size="icon" className="h-8 w-8 rounded-full border-primary/40" {...triggerProps}>
-            <ListPlus className="h-4 w-4 pl-[3px]" />
+          <Button variant="ghost" size="icon" className="h-8 w-8" {...triggerProps}>
+            <ListPlus className="h-4 w-4 text-primary" />
           </Button>
         )}
       </PopoverTrigger>
