@@ -435,29 +435,43 @@ export function extractFullChordSheet(chordTokenPattern: string): ChordSheet & S
     }
   }
 
-  // Fall back to the page <title>. Regular pages: "Song - Artist - Cifra Club".
-  if (!title || !artist) {
-    const pageTitle = document.title;
-    if (pageTitle) {
-      const cleanTitle = pageTitle.replace(/ - Cifra Club$/, "").trim();
-      const parts = cleanTitle.split(" - ");
-      if (parts.length >= 2) {
-        if (!title) title = parts.slice(0, -1).join(" - ").trim();
-        if (!artist) artist = parts[parts.length - 1].trim();
-      } else if (!title) {
-        title = cleanTitle;
-      }
-    }
+  // Page <title> on regular pages is "Song - Artist - Cifra Club".
+  const pageTitle = (document.title || "").replace(/\s*-\s*Cifra Club$/i, "").trim();
+  if (!artist && pageTitle.includes(" - ")) {
+    artist = pageTitle.split(" - ").pop()!.trim();
   }
-
   if (!artist) {
-    const pathname = window.location.pathname;
-    const pathSegments = pathname.split("/").filter(Boolean);
+    const pathSegments = window.location.pathname.split("/").filter(Boolean);
     if (pathSegments.length >= 2) {
       artist = pathSegments[0]
         .split("-")
         .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
         .join(" ");
+    }
+  }
+
+  // A candidate equal to the artist name is not a song title. The simplified
+  // print route can have no h1.t1 and a page title holding only the artist,
+  // which used to be saved as the song's title.
+  const isUsableTitle = (candidate: string) =>
+    candidate !== "" && candidate.toLowerCase() !== artist.toLowerCase();
+  const withoutArtistSuffix = (text: string) => {
+    const suffix = ` - ${artist}`;
+    return artist && text.toLowerCase().endsWith(suffix.toLowerCase())
+      ? text.slice(0, -suffix.length).trim()
+      : text;
+  };
+
+  if (!isUsableTitle(title)) {
+    title = "";
+    const ogTitle = (document.querySelector('meta[property="og:title"]')?.getAttribute("content") || "")
+      .replace(/\s*-\s*Cifra Club$/i, "")
+      .trim();
+    for (const candidate of [withoutArtistSuffix(ogTitle), withoutArtistSuffix(pageTitle)]) {
+      if (isUsableTitle(candidate)) {
+        title = candidate;
+        break;
+      }
     }
   }
 
