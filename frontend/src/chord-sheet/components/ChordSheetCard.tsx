@@ -49,14 +49,17 @@ const ChordSheetCard: React.FC<ChordSheetCardProps> = ({
           className="flex shrink-0 flex-col items-center justify-between gap-1 self-stretch"
           {...cyAttr(`chordsheet-controls-${chordSheet.path}`)}
         >
-          <Checkbox
-            checked={isSelected}
-            onCheckedChange={onToggleSelect}
-            onClick={(e) => e.stopPropagation()}
-            aria-label={t("chordSheetList.selectCard", { title: chordSheet.title })}
-            className="mt-0.5 rounded-full bg-background"
-            {...cyAttr(`select-card-${chordSheet.path}`)}
-          />
+          {/* Slot height matches the text-sm title line, so the checkbox centre sits on that line. */}
+          <div className="flex h-5 items-center justify-center">
+            <Checkbox
+              checked={isSelected}
+              onCheckedChange={onToggleSelect}
+              onClick={(e) => e.stopPropagation()}
+              aria-label={t("chordSheetList.selectCard", { title: chordSheet.title })}
+              className="rounded-full bg-background"
+              {...cyAttr(`select-card-${chordSheet.path}`)}
+            />
+          </div>
           <AddToListMenu
             id={chordSheet.path}
             title={chordSheet.title}

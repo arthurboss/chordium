@@ -55,7 +55,7 @@ describe("the left control column on a chord sheet card", () => {
   it("puts the select checkbox above the add-to-list button", () => {
     const { addButton, checkbox } = renderCard();
 
-    expect(checkbox.parentElement).toBe(addButton.parentElement);
+    expect(checkbox.parentElement?.parentElement).toBe(addButton.parentElement);
     expect(checkbox.compareDocumentPosition(addButton) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
@@ -63,6 +63,15 @@ describe("the left control column on a chord sheet card", () => {
     const { checkbox } = renderCard();
 
     expect(checkbox.className).toContain("rounded-full");
+  });
+
+  it("centres the select checkbox on the title line", () => {
+    const { checkbox } = renderCard();
+    const slot = checkbox.parentElement;
+
+    expect(checkbox.className).not.toContain("mt-0.5");
+    expect(slot?.className).toContain("h-5");
+    expect(slot?.className).toContain("items-center");
   });
 });
 
