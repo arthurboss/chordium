@@ -41,10 +41,31 @@ const ChordSheetCard: React.FC<ChordSheetCardProps> = ({
       data-chord-sheet-path={chordSheet.path}
     >
       <CardContent
-        className="p-3 flex items-center gap-3 w-full"
+        className="p-3 flex items-stretch gap-3 w-full"
         onClick={handleClick}
         {...cyAttr(`chordsheet-card-content-${chordSheet.path}`)}
       >
+        <div
+          className="flex shrink-0 flex-col items-center justify-between gap-1 self-stretch"
+          {...cyAttr(`chordsheet-controls-${chordSheet.path}`)}
+        >
+          <Checkbox
+            checked={isSelected}
+            onCheckedChange={onToggleSelect}
+            onClick={(e) => e.stopPropagation()}
+            aria-label={t("chordSheetList.selectCard", { title: chordSheet.title })}
+            className="mt-0.5 rounded-full bg-background"
+            {...cyAttr(`select-card-${chordSheet.path}`)}
+          />
+          <AddToListMenu
+            id={chordSheet.path}
+            title={chordSheet.title}
+            lists={lists}
+            selectedListIds={listIdsForPath}
+            onToggleList={onToggleList}
+            onCreateList={onCreateList}
+          />
+        </div>
         <div className="min-w-0 flex-1">
           <h3
             className="w-full block font-semibold truncate text-sm"
@@ -74,33 +95,14 @@ const ChordSheetCard: React.FC<ChordSheetCardProps> = ({
             </>
           )}
         </div>
-        <div className="flex shrink-0 flex-col items-center justify-between gap-1 self-stretch">
-          <div className="flex items-center gap-1">
-            <AddToListMenu
-              id={chordSheet.path}
-              title={chordSheet.title}
-              lists={lists}
-              selectedListIds={listIdsForPath}
-              onToggleList={onToggleList}
-              onCreateList={onCreateList}
-            />
-            <Checkbox
-              checked={isSelected}
-              onCheckedChange={onToggleSelect}
-              onClick={(e) => e.stopPropagation()}
-              aria-label={t("chordSheetList.selectCard", { title: chordSheet.title })}
-              className="bg-background"
-              {...cyAttr(`select-card-${chordSheet.path}`)}
-            />
-          </div>
-          <span
-            className="flex items-center gap-1 text-xs text-muted-foreground tabular-nums"
-            aria-label={t("chordSheetList.plays", { count: plays })}
-          >
-            <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-            {plays}
-          </span>
-        </div>
+        <span
+          className="flex shrink-0 items-center gap-1 self-start text-xs text-muted-foreground tabular-nums"
+          aria-label={t("chordSheetList.plays", { count: plays })}
+          {...cyAttr(`chordsheet-plays-${chordSheet.path}`)}
+        >
+          <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+          {plays}
+        </span>
       </CardContent>
     </Card>
   );

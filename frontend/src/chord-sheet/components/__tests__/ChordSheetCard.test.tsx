@@ -44,18 +44,38 @@ function renderCard() {
   return {
     addButton: screen.getByRole("button", { name: `lists.addToListAriaLabel:Song` }),
     checkbox: screen.getByRole("checkbox", { name: `chordSheetList.selectCard:Song` }),
+    title: screen.getByTitle("Song"),
+    plays: screen.getByLabelText("chordSheetList.plays"),
   };
 }
 
 afterEach(cleanup);
 
-describe("the add-to-list button on a chord sheet card", () => {
-  it("sits before the select checkbox in document order", () => {
+describe("the left control column on a chord sheet card", () => {
+  it("puts the select checkbox above the add-to-list button", () => {
     const { addButton, checkbox } = renderCard();
 
-    expect(addButton.compareDocumentPosition(checkbox) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(checkbox.parentElement).toBe(addButton.parentElement);
+    expect(checkbox.compareDocumentPosition(addButton) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
+  it("renders a round select checkbox", () => {
+    const { checkbox } = renderCard();
+
+    expect(checkbox.className).toContain("rounded-full");
+  });
+});
+
+describe("the metadata and play count on a chord sheet card", () => {
+  it("keeps the play count after the metadata, aligned to the top", () => {
+    const { title, plays } = renderCard();
+
+    expect(title.compareDocumentPosition(plays) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(plays.className).toContain("self-start");
+  });
+});
+
+describe("the add-to-list button on a chord sheet card", () => {
   it("renders as a borderless primary icon button", () => {
     const { addButton } = renderCard();
     const icon = addButton.querySelector("svg");
