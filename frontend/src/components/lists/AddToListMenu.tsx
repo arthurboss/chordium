@@ -48,14 +48,14 @@ export default function AddToListMenu({
       <PopoverTrigger asChild>
         <Button
           type="button"
-          variant="outline"
+          variant="ghost"
           size="icon"
-          className="h-8 w-8 rounded-full border-primary/40"
+          className="h-8 w-8"
           aria-label={t("lists.addToListAriaLabel", { title })}
           onClick={(e) => e.stopPropagation()}
           {...cyAttr(`add-to-list-btn-${id}`)}
         >
-          <ListPlus className="h-4 w-4 pl-[3px]" />
+          <ListPlus className="h-4 w-4 text-primary" />
         </Button>
       </PopoverTrigger>
       <PopoverContent
