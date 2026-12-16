@@ -291,15 +291,7 @@ const ChordSheetList = ({
             />
           </div>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <ListsModal
-              lists={lists}
-              activeListId={activeListId}
-              onSelectList={setActiveListId}
-              onCreateList={createList}
-              onRenameList={renameList}
-              onDeleteList={deleteList}
-            />
-            <div className="flex items-center gap-2 pr-6">
+            <div className="flex items-center gap-2">
               <label
                 htmlFor="select-all-chord-sheets"
                 className="cursor-pointer text-xs text-foreground sm:text-sm"
@@ -310,10 +302,18 @@ const ChordSheetList = ({
                 id="select-all-chord-sheets"
                 checked={selectAllState}
                 onCheckedChange={toggleSelectAll}
-                className="bg-card"
+                className="rounded-full bg-card"
                 {...cyAttr("select-all-chord-sheets")}
               />
             </div>
+            <ListsModal
+              lists={lists}
+              activeListId={activeListId}
+              onSelectList={setActiveListId}
+              onCreateList={createList}
+              onRenameList={renameList}
+              onDeleteList={deleteList}
+            />
           </div>
         </>
       )}
