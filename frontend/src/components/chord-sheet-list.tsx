@@ -291,13 +291,8 @@ const ChordSheetList = ({
             />
           </div>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <label
-                htmlFor="select-all-chord-sheets"
-                className="cursor-pointer text-xs text-foreground sm:text-sm"
-              >
-                {t("chordSheetList.selectAll")}
-              </label>
+            {/* pl-5 lines the checkbox up with the card checkbox column (card p-3 plus half of its 32px control column). */}
+            <div className="flex items-center gap-2 pl-5">
               <Checkbox
                 id="select-all-chord-sheets"
                 checked={selectAllState}
@@ -305,6 +300,12 @@ const ChordSheetList = ({
                 className="rounded-full bg-card"
                 {...cyAttr("select-all-chord-sheets")}
               />
+              <label
+                htmlFor="select-all-chord-sheets"
+                className="cursor-pointer text-xs text-foreground sm:text-sm"
+              >
+                {t("chordSheetList.selectAll")}
+              </label>
             </div>
             <ListsModal
               lists={lists}
