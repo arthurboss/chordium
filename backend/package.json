@@ -1,6 +1,6 @@
 {
   "name": "chordium-backend",
-  "version": "0.13.2",
+  "version": "0.13.3",
   "main": "dist/backend/server.js",
   "license": "MIT",
   "type": "module",
