@@ -5,7 +5,6 @@ export interface ChordSheetCardProps {
   chordSheet: ChordSheetListItem;
   onView: (chordSheet: ChordSheetListItem) => void;
   isSelected?: boolean;
-  onToggleSelect?: () => void;
   lists: StoredList[];
   /** Ids of the lists this chord sheet currently belongs to */
   listIdsForPath: string[];

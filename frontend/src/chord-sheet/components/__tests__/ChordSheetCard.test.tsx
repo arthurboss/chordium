@@ -42,49 +42,45 @@ function renderCard() {
   );
 
   return {
-    addButton: screen.getByRole("button", { name: `lists.addToListAriaLabel:Song` }),
-    checkbox: screen.getByRole("checkbox", { name: `chordSheetList.selectCard:Song` }),
+    addButton: screen.getByRole("button", { name: "lists.addToListAriaLabel:Song" }),
     title: screen.getByTitle("Song"),
+    artist: screen.getByTitle("Artist"),
     plays: screen.getByLabelText("chordSheetList.plays"),
+    songKey: screen.getByText("C"),
   };
 }
 
 afterEach(cleanup);
 
-describe("the left control column on a chord sheet card", () => {
-  it("puts the select checkbox above the add-to-list button", () => {
-    const { addButton, checkbox } = renderCard();
+describe("the selection affordance on a chord sheet card", () => {
+  it("shows no checkbox until selection mode is entered", () => {
+    renderCard();
 
-    expect(checkbox.parentElement?.parentElement).toBe(addButton.parentElement);
-    expect(checkbox.compareDocumentPosition(addButton) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  });
-
-  it("renders a round select checkbox", () => {
-    const { checkbox } = renderCard();
-
-    expect(checkbox.className).toContain("rounded-full");
-  });
-
-  it("centres the select checkbox on the title line", () => {
-    const { checkbox } = renderCard();
-    const slot = checkbox.parentElement;
-
-    expect(checkbox.className).not.toContain("mt-0.5");
-    expect(slot?.className).toContain("h-5");
-    expect(slot?.className).toContain("items-center");
+    expect(screen.queryByRole("checkbox")).toBeNull();
   });
 });
 
 describe("the metadata and play count on a chord sheet card", () => {
-  it("keeps the play count after the metadata, aligned to the top", () => {
-    const { title, plays } = renderCard();
+  it("keeps the play count at the top right of the title block", () => {
+    const { title, artist, plays } = renderCard();
 
+    expect(artist.parentElement).toBe(title.parentElement);
     expect(title.compareDocumentPosition(plays) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(plays.className).toContain("self-start");
+    expect(plays.className).not.toContain("self-start");
   });
 });
 
 describe("the add-to-list button on a chord sheet card", () => {
+  it("sits at the right of the metadata row", () => {
+    const { addButton, songKey } = renderCard();
+    const metadata = songKey.closest("div.flex.flex-wrap");
+    const actionRow = addButton.closest("div.flex.items-center");
+
+    expect(metadata).not.toBeNull();
+    expect(actionRow).not.toBeNull();
+    expect(actionRow?.contains(metadata as Node)).toBe(true);
+  });
+
   it("renders as a borderless primary icon button", () => {
     const { addButton } = renderCard();
     const icon = addButton.querySelector("svg");
