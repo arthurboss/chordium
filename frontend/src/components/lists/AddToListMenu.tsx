@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { ListPlus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -9,19 +9,24 @@ import { cyAttr } from "@/utils/test-utils";
 import type { StoredList } from "@/storage/stores/lists";
 
 interface AddToListMenuProps {
-  /** Chord sheet path, used only to keep test ids stable per card */
+  /** Chord sheet path, or a stable id for a multi-card selection, used for test ids */
   id: string;
   title: string;
   lists: StoredList[];
   selectedListIds: string[];
   onToggleList: (listId: string) => void;
   onCreateList: (name: string) => Promise<StoredList | void> | void;
+  /** Show a labelled toolbar button instead of the round icon button used on cards */
+  labelled?: boolean;
+  /** Accessible name for the labelled trigger, e.g. for a multi-card selection */
+  ariaLabel?: string;
 }
 
 /**
- * Per-card picker for custom lists: a checkbox per existing list, toggling
- * membership, plus an inline "+ new list" option so a card can be filed
- * into a brand new list without leaving the picker.
+ * Picker for custom lists: a checkbox per existing list plus an inline
+ * "+ new list" option. Cards use it to toggle their own membership; the
+ * Songbook selection toolbar uses the labelled variant to file every
+ * selected card at once.
  */
 export default function AddToListMenu({
   id,
@@ -30,10 +35,19 @@ export default function AddToListMenu({
   selectedListIds,
   onToggleList,
   onCreateList,
+  labelled = false,
+  ariaLabel,
 }: AddToListMenuProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [newListName, setNewListName] = useState("");
+  const stopPropagation = (event: MouseEvent<HTMLButtonElement>) => event.stopPropagation();
+  const triggerProps = {
+    type: "button" as const,
+    "aria-label": ariaLabel ?? t("lists.addToListAriaLabel", { title }),
+    onClick: stopPropagation,
+    ...cyAttr(`add-to-list-btn-${id}`),
+  };
 
   const handleCreate = async () => {
     const trimmed = newListName.trim();
@@ -46,17 +60,16 @@ export default function AddToListMenu({
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          className="h-8 w-8"
-          aria-label={t("lists.addToListAriaLabel", { title })}
-          onClick={(e) => e.stopPropagation()}
-          {...cyAttr(`add-to-list-btn-${id}`)}
-        >
-          <ListPlus className="h-4 w-4 text-primary" />
-        </Button>
+        {labelled ? (
+          <Button variant="outline" size="sm" className="h-8 gap-1" {...triggerProps}>
+            <ListPlus className="h-4 w-4" aria-hidden="true" />
+            {t("lists.addToList")}
+          </Button>
+        ) : (
+          <Button variant="ghost" size="icon" className="h-8 w-8" {...triggerProps}>
+            <ListPlus className="h-4 w-4 text-primary" />
+          </Button>
+        )}
       </PopoverTrigger>
       <PopoverContent
         align="end"

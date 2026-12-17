@@ -159,6 +159,7 @@
     "deleteListConfirm": "Excluir lista",
     "addToList": "Adicionar a uma lista",
     "addToListAriaLabel": "Adicionar {{title}} a uma lista",
+    "addSelectedToListAriaLabel": "Adicionar as cifras selecionadas a uma lista",
     "noLists": "Ainda não há listas",
     "createListInline": "+ Nova lista",
     "addSelectedToList": "Adicionar selecionadas a uma lista"

@@ -159,6 +159,7 @@
     "deleteListConfirm": "Eliminar lista",
     "addToList": "Añadir a una lista",
     "addToListAriaLabel": "Añadir {{title}} a una lista",
+    "addSelectedToListAriaLabel": "Añadir las hojas de acordes seleccionadas a una lista",
     "noLists": "Aún no hay listas",
     "createListInline": "+ Nueva lista",
     "addSelectedToList": "Añadir seleccionados a una lista"

@@ -9,6 +9,7 @@ import {
   renameList,
   deleteList,
   addItemToList,
+  addItemsToList,
   removeItemFromList,
   getAllListItems,
 } from "./operations";
@@ -45,6 +46,11 @@ export class ListsStore {
   /** Add a saved chord sheet to a list */
   async addItem(listId: string, path: string): Promise<void> {
     return addItemToList(listId, path);
+  }
+
+  /** Add several saved chord sheets to a list, skipping ones already there */
+  async addItems(listId: string, paths: string[]): Promise<number> {
+    return addItemsToList(listId, paths);
   }
 
   /** Remove a saved chord sheet from a list */

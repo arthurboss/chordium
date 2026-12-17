@@ -31,8 +31,8 @@ export interface UseListsResult {
   deleteList: (id: string) => Promise<void>;
   /** Add the path to the list if absent, remove it if already present */
   toggleListItem: (listId: string, path: string) => Promise<void>;
-  /** Add every path to the list, skipping the ones already filed there */
-  addItemsToList: (listId: string, paths: string[]) => Promise<void>;
+  /** Add several paths to a list, skipping the ones already filed there */
+  addItemsToList: (listId: string, paths: string[]) => Promise<number>;
   /** Re-fetch lists and membership rows from storage */
   refreshLists: () => Promise<void>;
 }
