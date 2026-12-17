@@ -132,14 +132,16 @@
     "plays": "{{count}} Wiedergabe",
     "plays_other": "{{count}} Wiedergaben",
     "uploadAriaLabel": "Akkordblatt hochladen",
-    "uploadButton": "Akkordblatt hochladen"
+    "uploadButton": "Akkordblatt hochladen",
+    "deselectAll": "Alle abwählen",
+    "exitSelection": "Auswahl beenden"
   },
   "backup": {
     "exportButton": "Exportieren",
     "importButton": "Importieren",
     "importAriaLabel": "Chordium-Sicherung importieren"
   },
-  "lists":   {
+  "lists": {
     "all": "Alle",
     "manageLists": "Listen",
     "newList": "Neue Liste",
@@ -158,7 +160,8 @@
     "addToList": "Zu Liste hinzufügen",
     "addToListAriaLabel": "{{title}} zu einer Liste hinzufügen",
     "noLists": "Noch keine Listen",
-    "createListInline": "+ Neue Liste"
+    "createListInline": "+ Neue Liste",
+    "addSelectedToList": "Auswahl zu einer Liste hinzufügen"
   },
   "offlineIndicator": {
     "ariaLabel": "Offline-Status anzeigen",

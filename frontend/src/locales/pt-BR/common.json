@@ -132,14 +132,16 @@
     "plays": "{{count}} reprodução",
     "plays_other": "{{count}} reproduções",
     "uploadAriaLabel": "Importar uma cifra",
-    "uploadButton": "Importar uma cifra"
+    "uploadButton": "Importar uma cifra",
+    "deselectAll": "Desmarcar tudo",
+    "exitSelection": "Sair da seleção"
   },
   "backup": {
     "exportButton": "Exportar",
     "importButton": "Importar",
     "importAriaLabel": "Importar um backup do Chordium"
   },
-  "lists":   {
+  "lists": {
     "all": "Todas",
     "manageLists": "Listas",
     "newList": "Nova lista",
@@ -158,7 +160,8 @@
     "addToList": "Adicionar a uma lista",
     "addToListAriaLabel": "Adicionar {{title}} a uma lista",
     "noLists": "Ainda não há listas",
-    "createListInline": "+ Nova lista"
+    "createListInline": "+ Nova lista",
+    "addSelectedToList": "Adicionar selecionadas a uma lista"
   },
   "offlineIndicator": {
     "ariaLabel": "Mostrar status offline",

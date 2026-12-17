@@ -132,14 +132,16 @@
     "plays": "{{count}} play",
     "plays_other": "{{count}} plays",
     "uploadAriaLabel": "Upload a chord sheet",
-    "uploadButton": "Upload a chord sheet"
+    "uploadButton": "Upload a chord sheet",
+    "deselectAll": "Deselect all",
+    "exitSelection": "Exit selection"
   },
   "backup": {
     "exportButton": "Export",
     "importButton": "Import",
     "importAriaLabel": "Import a Chordium backup"
   },
-  "lists":   {
+  "lists": {
     "all": "All",
     "manageLists": "Lists",
     "newList": "New list",
@@ -158,7 +160,8 @@
     "addToList": "Add to list",
     "addToListAriaLabel": "Add {{title}} to a list",
     "noLists": "No lists yet",
-    "createListInline": "+ New list"
+    "createListInline": "+ New list",
+    "addSelectedToList": "Add selected to a list"
   },
   "offlineIndicator": {
     "ariaLabel": "Show offline status",

@@ -1,11 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Trash2 } from "lucide-react";
+import { CheckSquare, X } from "lucide-react";
 import type { ChordSheetListProps, SortOption } from "./chord-sheet-list.types";
 import ChordSheetCard from "@/chord-sheet/components/ChordSheetCard";
 import FormContainer from "@/components/ui/FormContainer";
 import ScrollAffordance from "@/components/ui/ScrollAffordance";
-import { Checkbox } from "@/components/ui/checkbox";
 import { cyAttr } from "@/utils/test-utils";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -21,6 +20,8 @@ import {
 import SortSelect from "@/components/ui/SortSelect";
 import { Input } from "@/components/ui/input";
 import ListsModal from "@/components/lists/ListsModal";
+import BulkAddToListMenu from "@/components/lists/BulkAddToListMenu";
+import RoundTrashButton from "@/components/ui/RoundTrashButton";
 import { useLists } from "@/storage/hooks/use-lists";
 import { useRestoreScrollPosition, usePersistScrollPosition } from "@/hooks/useScrollPosition";
 import { useFitListHeight } from "@/hooks/useFitListHeight";
@@ -28,6 +29,7 @@ import {
   SONGBOOK_SORT_OPTIONS,
   useSongbookViewPreferences,
 } from "@/hooks/useSongbookViewPreferences";
+import { useSongbookSelection } from "@/hooks/useSongbookSelection";
 import { normalizeForSearch } from "@/search/utils";
 import type { ChordSheetListItem } from "@/storage/stores/chord-sheets/operations/get-all-saved";
 
@@ -74,19 +76,7 @@ const ChordSheetList = ({
   const listRef = useRef<HTMLDivElement>(null);
   const { sort, setSort, activeListId, setActiveListId } = useSongbookViewPreferences();
   const [filter, setFilter] = useState("");
-  const [selectedPaths, setSelectedPaths] = useState<Set<string>>(new Set());
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const [isDragSelecting, setIsDragSelecting] = useState(false);
-  const dragRef = useRef<{
-    pointerId: number;
-    startX: number;
-    startY: number;
-    lastX: number;
-    lastY: number;
-    lastPath: string;
-    active: boolean;
-  } | null>(null);
-  const suppressClickRef = useRef(false);
 
   const {
     lists,
@@ -97,6 +87,7 @@ const ChordSheetList = ({
     renameList,
     deleteList,
     toggleListItem,
+    addItemsToList,
   } = useLists();
 
   useRestoreScrollPosition(listRef, tabState?.scroll);
@@ -120,152 +111,35 @@ const ChordSheetList = ({
   const inList = listPaths ? sorted.filter((item) => listPaths.has(item.path)) : sorted;
   const visible = filterChordSheets(inList, filter);
 
+  const availablePaths = useMemo(() => chordSheets.map((sheet) => sheet.path), [chordSheets]);
+  const visiblePaths = useMemo(() => visible.map((sheet) => sheet.path), [visible]);
+
+  const {
+    selectedPaths,
+    selectionMode,
+    selectedCount,
+    allSelected,
+    isDragSelecting,
+    toggleSelection,
+    toggleSelectAll,
+    clearSelection,
+    containerHandlers,
+  } = useSongbookSelection(listRef, availablePaths, visiblePaths);
+
   const listHeight = useFitListHeight(listRef, visible.length, true, 1);
-
-  useEffect(() => {
-    setSelectedPaths((prev) => {
-      if (prev.size === 0) return prev;
-      const available = new Set(chordSheets.map((sheet) => sheet.path));
-      const next = new Set([...prev].filter((path) => available.has(path)));
-      return next.size === prev.size ? prev : next;
-    });
-  }, [chordSheets]);
-
-  const selectedCount = selectedPaths.size;
-  const allSelected = visible.length > 0 && visible.every((sheet) => selectedPaths.has(sheet.path));
-  const someSelected = visible.some((sheet) => selectedPaths.has(sheet.path));
-  const selectAllState = allSelected ? true : someSelected ? "indeterminate" : false;
-
-  const toggleSelection = (path: string) => {
-    setSelectedPaths((prev) => {
-      const next = new Set(prev);
-      if (next.has(path)) {
-        next.delete(path);
-      } else {
-        next.add(path);
-      }
-      return next;
-    });
-  };
-
-  const toggleSelectAll = (checked: boolean | "indeterminate") => {
-    setSelectedPaths((prev) => {
-      const next = new Set(prev);
-      visible.forEach((sheet) => {
-        if (checked === true) {
-          next.add(sheet.path);
-        } else {
-          next.delete(sheet.path);
-        }
-      });
-      return next;
-    });
-  };
-
-  const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (selectedCount === 0 || event.button !== 0) return;
-    const card = (event.target as HTMLElement).closest("[data-chord-sheet-path]") as HTMLElement | null;
-    const path = card?.getAttribute("data-chord-sheet-path");
-    if (!path || !selectedPaths.has(path)) return;
-    dragRef.current = {
-      pointerId: event.pointerId,
-      startX: event.clientX,
-      startY: event.clientY,
-      lastX: event.clientX,
-      lastY: event.clientY,
-      lastPath: path,
-      active: false,
-    };
-    try {
-      event.currentTarget.setPointerCapture(event.pointerId);
-    } catch {
-      // Synthetic pointers (tests) are not capturable.
-    }
-  };
-
-  const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
-    const drag = dragRef.current;
-    if (!drag || event.pointerId !== drag.pointerId) return;
-
-    if (!drag.active) {
-      const distance = Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY);
-      if (distance < 6) return;
-      drag.active = true;
-      setIsDragSelecting(true);
-    }
-
-    const dx = event.clientX - drag.lastX;
-    const dy = event.clientY - drag.lastY;
-    const distance = Math.hypot(dx, dy);
-    const steps = Math.max(1, Math.min(40, Math.ceil(distance / 16)));
-    const toToggle = new Set<string>();
-    let lastPath = drag.lastPath;
-
-    for (let step = 1; step <= steps; step += 1) {
-      const x = drag.lastX + (dx * step) / steps;
-      const y = drag.lastY + (dy * step) / steps;
-      const card = document
-        .elementFromPoint(x, y)
-        ?.closest("[data-chord-sheet-path]") as HTMLElement | null;
-      const path = card?.getAttribute("data-chord-sheet-path");
-      if (!path || path === lastPath) continue;
-
-      lastPath = path;
-      if (toToggle.has(path)) {
-        toToggle.delete(path);
-      } else {
-        toToggle.add(path);
-      }
-    }
-
-    drag.lastX = event.clientX;
-    drag.lastY = event.clientY;
-    drag.lastPath = lastPath;
-
-    if (toToggle.size === 0) return;
-
-    setSelectedPaths((prev) => {
-      const next = new Set(prev);
-      toToggle.forEach((path) => {
-        if (next.has(path)) {
-          next.delete(path);
-        } else {
-          next.add(path);
-        }
-      });
-      return next;
-    });
-  };
-
-  const handlePointerEnd = (event: React.PointerEvent<HTMLDivElement>) => {
-    const drag = dragRef.current;
-    if (!drag || event.pointerId !== drag.pointerId) return;
-    if (drag.active) {
-      suppressClickRef.current = true;
-      setIsDragSelecting(false);
-    }
-    dragRef.current = null;
-    try {
-      if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-        event.currentTarget.releasePointerCapture(event.pointerId);
-      }
-    } catch {
-      // Nothing to release when the pointer was never captured.
-    }
-  };
-
-  const handleClickCapture = (event: React.MouseEvent<HTMLDivElement>) => {
-    if (!suppressClickRef.current) return;
-    suppressClickRef.current = false;
-    event.preventDefault();
-    event.stopPropagation();
-  };
 
   const handleBulkDelete = async () => {
     const paths = [...selectedPaths];
     if (paths.length === 0) return;
-    setSelectedPaths(new Set());
+    clearSelection();
     await onDeleteChordSheets(paths);
+  };
+
+  const handleAddSelectedToList = async (listId: string) => {
+    const paths = [...selectedPaths];
+    if (paths.length === 0) return;
+    clearSelection();
+    await addItemsToList(listId, paths);
   };
 
   return (
@@ -291,51 +165,69 @@ const ChordSheetList = ({
             />
           </div>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            {/* pl-5 lines the checkbox up with the card checkbox column (card p-3 plus half of its 32px control column). */}
-            <div className="flex items-center gap-2 pl-5">
-              <Checkbox
-                id="select-all-chord-sheets"
-                checked={selectAllState}
-                onCheckedChange={toggleSelectAll}
-                className="rounded-full bg-card"
+            {selectionMode ? (
+              <div className="flex items-center gap-2">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7"
+                  aria-label={t("chordSheetList.exitSelection")}
+                  onClick={clearSelection}
+                  {...cyAttr("exit-selection")}
+                >
+                  <X className="h-4 w-4" />
+                </Button>
+                <span className="text-sm font-medium text-foreground">
+                  {t("chordSheetList.selected", { count: selectedCount })}
+                </span>
+              </div>
+            ) : (
+              <span />
+            )}
+            {selectionMode ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-7 justify-between gap-1 rounded-md bg-background px-2 text-xs font-normal"
+                aria-pressed={allSelected}
+                onClick={toggleSelectAll}
                 {...cyAttr("select-all-chord-sheets")}
-              />
-              <label
-                htmlFor="select-all-chord-sheets"
-                className="cursor-pointer text-xs text-foreground sm:text-sm"
               >
-                {t("chordSheetList.selectAll")}
-              </label>
-            </div>
-            <ListsModal
-              lists={lists}
-              activeListId={activeListId}
-              onSelectList={setActiveListId}
-              onCreateList={createList}
-              onRenameList={renameList}
-              onDeleteList={deleteList}
-            />
+                <CheckSquare className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                {allSelected ? t("chordSheetList.deselectAll") : t("chordSheetList.selectAll")}
+              </Button>
+            ) : (
+              <ListsModal
+                lists={lists}
+                activeListId={activeListId}
+                onSelectList={setActiveListId}
+                onCreateList={createList}
+                onRenameList={renameList}
+                onDeleteList={deleteList}
+              />
+            )}
           </div>
         </>
       )}
 
-      {selectedCount > 0 && (
+      {selectionMode && (
         <div
-          className="mb-2 flex items-center justify-between gap-2 rounded-md border bg-background px-2 py-2"
+          className="mb-2 flex items-center justify-end gap-2"
           {...cyAttr("bulk-actions")}
         >
-          <span className="text-sm font-medium text-foreground">
-            {t("chordSheetList.selected", { count: selectedCount })}
-          </span>
-          <Button
+          <RoundTrashButton
+            label={t("chordSheetList.deleteSelected")}
             onClick={() => setConfirmOpen(true)}
-            variant="destructive"
-            size="sm"
             {...cyAttr("bulk-delete")}
-          >
-            <Trash2 className="h-4 w-4" aria-hidden="true" />
-            {t("chordSheetList.deleteSelected")}
-          </Button>
+          />
+          <BulkAddToListMenu
+            lists={lists}
+            onAddToList={(listId) => {
+              void handleAddSelectedToList(listId);
+            }}
+          />
         </div>
       )}
 
@@ -372,11 +264,7 @@ const ChordSheetList = ({
                 maxHeight: listHeight ?? undefined,
                 scrollbarWidth: "none",
               }}
-              onPointerDown={handlePointerDown}
-              onPointerMove={handlePointerMove}
-              onPointerUp={handlePointerEnd}
-              onPointerCancel={handlePointerEnd}
-              onClickCapture={handleClickCapture}
+              {...containerHandlers}
               {...cyAttr("chord-sheet-scroll")}
             >
               <div className="flex flex-col gap-2">
@@ -384,9 +272,8 @@ const ChordSheetList = ({
                   <ChordSheetCard
                     key={storedChordSheet.path}
                     chordSheet={storedChordSheet}
-                    onView={selectedCount > 0 ? (sheet) => toggleSelection(sheet.path) : onChordSheetSelect}
+                    onView={selectionMode ? (sheet) => toggleSelection(sheet.path) : onChordSheetSelect}
                     isSelected={selectedPaths.has(storedChordSheet.path)}
-                    onToggleSelect={() => toggleSelection(storedChordSheet.path)}
                     lists={lists}
                     listIdsForPath={getListIdsForPath(storedChordSheet.path)}
                     onToggleList={(listId) => void toggleListItem(listId, storedChordSheet.path)}
